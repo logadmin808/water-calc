@@ -1,0 +1,1228 @@
+`水圧計_現場計算ツール_iPhone_シンプル.html` の全文コードはこちら。
+
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>水圧計設定・校正 現場計算ツール</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: #f4f6f9;
+    color: #1e293b;
+    margin: 0;
+    padding: 14px 14px 88px 14px;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  header {
+    background: #1e40af;
+    color: #fff;
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  header h1 {
+    font-size: 1.08rem;
+    margin: 0 0 8px 0;
+  }
+  .btn-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  button {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .btn-nav {
+    background: rgba(255,255,255,0.22);
+    color: #fff;
+    padding: 8px 11px;
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+  .btn-sample { background: #fff; color: #1e40af; }
+  .btn-clear { background: rgba(255,255,255,0.2); color: #fff; }
+  .status-line {
+    font-size: 0.76rem;
+    color: #dbeafe;
+    margin-top: 8px;
+  }
+
+  .card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 15px 16px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1e40af;
+    border-bottom: 2px solid #eff6ff;
+    padding-bottom: 6px;
+    margin: 0 0 12px 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+  }
+  label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #1e293b;
+  }
+  .unit {
+    font-weight: 400;
+    color: #64748b;
+    font-size: 0.78rem;
+  }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 10px 11px;
+    font-size: 16px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    color: #1e293b;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: #1e40af;
+    background: #eff6ff;
+  }
+
+  .result-card {
+    background: #f0fdfa;
+    border: 2px solid #5eead4;
+  }
+  .result-card .card-title {
+    color: #0f766e;
+    border-bottom-color: #99f6e4;
+  }
+  .result-box {
+    background: #fff;
+    border: 1px solid #99f6e4;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .result-label {
+    font-size: 0.82rem;
+    color: #64748b;
+    font-weight: 600;
+  }
+  .result-val {
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #0f172a;
+  }
+  .copy-btn {
+    background: #0f766e;
+    color: #fff;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    margin-left: 8px;
+    flex-shrink: 0;
+  }
+
+  .sub-section {
+    margin-top: 14px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .sub-header {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 10px;
+  }
+  .compare-box {
+    border: 1.5px solid #93c5fd;
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .compare-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #1e40af;
+    margin-bottom: 8px;
+  }
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .compare-col {
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .compare-col .c-label {
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 600;
+  }
+  .compare-col .c-val {
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #0f172a;
+    margin-top: 2px;
+  }
+  .compare-diff {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+  }
+  .compare-diff .d-label {
+    font-weight: 600;
+    color: #1e293b;
+  }
+  .compare-diff .d-val {
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #1e40af;
+  }
+
+  .check-box {
+    border: 1.5px solid #5eead4;
+    background: #f0fdfa;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .check-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0f766e;
+    margin-bottom: 8px;
+  }
+  .check-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .check-input-row label {
+    margin: 0;
+    font-size: 0.82rem;
+    flex: 1;
+    min-width: 180px;
+  }
+  .check-input-row input {
+    width: 150px;
+    padding: 8px 10px;
+    font-size: 16px;
+  }
+  .check-note {
+    font-size: 0.74rem;
+    color: #64748b;
+    margin-bottom: 8px;
+  }
+
+  .sub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px;
+  }
+  .sub-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .sub-item .k { font-size: 0.75rem; color: #64748b; }
+  .sub-item .v { font-size: 0.95rem; font-weight: 600; font-family: monospace; }
+
+  .verify-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+  .verify-item {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .verify-check-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 0;
+  }
+  .verify-check-label input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: #1e40af;
+  }
+  .verify-note-input {
+    padding: 8px 10px;
+    font-size: 16px;
+  }
+
+  .csv-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .csv-btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-add-list {
+    background: #1e40af;
+    color: #fff;
+    padding: 11px 16px;
+    font-size: 0.9rem;
+    flex: 1;
+    min-width: 180px;
+  }
+  .btn-csv-single {
+    background: #fff;
+    color: #0f766e;
+    border: 1.5px solid #0f766e;
+    padding: 11px 14px;
+    font-size: 0.85rem;
+  }
+  .btn-csv-all {
+    background: #0f766e;
+    color: #fff;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+  }
+  .record-list {
+    border-top: 1px solid #cbd5e1;
+    padding-top: 10px;
+  }
+  .record-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .record-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    font-size: 0.82rem;
+    gap: 8px;
+  }
+  .record-info {
+    display: flex;
+    flex-direction: column;
+  }
+  .record-title {
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .record-sub {
+    color: #64748b;
+    font-size: 0.76rem;
+    font-family: monospace;
+  }
+  .btn-del-rec {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 5px 9px;
+    font-size: 0.78rem;
+  }
+  .csv-preview-box {
+    border-top: 1px dashed #cbd5e1;
+    padding-top: 10px;
+  }
+  .csv-preview-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .csv-textarea {
+    width: 100%;
+    height: 110px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    padding: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #1e293b;
+  }
+
+  .sticky-recalc-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #ffffff;
+    border-top: 1.5px solid #cbd5e1;
+    padding: 10px 14px;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+    z-index: 100;
+  }
+  .sticky-recalc-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .sticky-recalc-info {
+    font-size: 0.76rem;
+    color: #64748b;
+    line-height: 1.3;
+    flex: 1;
+  }
+  .sticky-recalc-info strong {
+    color: #1e293b;
+    display: block;
+    font-size: 0.82rem;
+  }
+  .btn-recalc {
+    background: #1e40af;
+    color: #fff;
+    padding: 11px 18px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>水圧計設定・校正 現場計算ツール</h1>
+    <div class="btn-group">
+      <button type="button" class="btn-nav" id="btnUndo" title="入力を1つ戻す" disabled>&larr;</button>
+      <button type="button" class="btn-nav" id="btnRedo" title="入力を1つ進める" disabled>&rarr;</button>
+      <button type="button" class="btn-sample" id="btnSample">サンプル値</button>
+      <button type="button" class="btn-clear" id="btnClear">クリア</button>
+    </div>
+    <div class="status-line" id="statusLine">自動計算＋「再計算」ボタン対応（全角数字・マイナス記号も自動変換）</div>
+  </header>
+
+  <div class="card">
+    <div class="card-title">1. 測点・計器情報（メモ用）</div>
+    <div class="grid">
+      <div class="field">
+        <label for="station">測点名称</label>
+        <input type="text" id="station" value="土調18" placeholder="例: 土調18">
+      </div>
+      <div class="field">
+        <label for="model">使用計器</label>
+        <input type="text" id="model" value="KPC-200KPA" placeholder="例: KPC-200KPA">
+      </div>
+      <div class="field">
+        <label for="serial">計器番号</label>
+        <input type="text" id="serial" value="EGE211007" placeholder="例: EGE211007">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">2. 試験成績表の入力（必須入力）</div>
+    <div class="grid">
+      <div class="field">
+        <label for="calFactor">校正係数 <span class="unit">(kPa / MPa)</span></label>
+        <input type="text" inputmode="decimal" id="calFactor" value="0.0841">
+      </div>
+      <div class="field">
+        <label for="zeroBal">零バランス</label>
+        <input type="text" inputmode="decimal" id="zeroBal" value="-30">
+      </div>
+      <div class="field">
+        <label for="waterConv">水柱換算値 <span class="unit">(単位選択)</span></label>
+        <select id="waterConv">
+          <option value="0.102" selected>KPa = 0.102</option>
+          <option value="102">MPa = 102</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">3. 現場実測・設置データ（必須入力）</div>
+    <div class="grid">
+      <div class="field">
+        <label for="pipeTop">管頭 <span class="unit">(TP m)</span></label>
+        <input type="text" inputmode="decimal" id="pipeTop" value="2.7">
+      </div>
+      <div class="field">
+        <label for="depth">設置深度 <span class="unit">(m)</span></label>
+        <input type="text" inputmode="decimal" id="depth" value="20">
+      </div>
+      <div class="field">
+        <label for="manualWater">手動水位 <span class="unit">(m)</span></label>
+        <input type="text" inputmode="decimal" id="manualWater" value="5.23">
+      </div>
+      <div class="field">
+        <label for="tc31k">TC31K 指示値</label>
+        <input type="text" inputmode="decimal" id="tc31k" value="1691">
+      </div>
+    </div>
+  </div>
+
+  <div class="card result-card">
+    <div class="card-title">4. ソフト入力値（計算結果・ロガー等へ入力）</div>
+    <div class="grid">
+      <div class="result-box">
+        <div>
+          <div class="result-label">ソフト入力 校正係数</div>
+          <div class="result-val" id="outCal">-</div>
+        </div>
+        <button type="button" class="copy-btn" data-copy-target="outCal">コピー</button>
+      </div>
+      <div class="result-box">
+        <div>
+          <div class="result-label">ソフト入力 零バランス</div>
+          <div class="result-val" id="outZero">-</div>
+        </div>
+        <button type="button" class="copy-btn" data-copy-target="outZero">コピー</button>
+      </div>
+      <div class="result-box">
+        <div>
+          <div class="result-label">ソフト入力 加算値 (m)</div>
+          <div class="result-val" id="outAdd">-</div>
+        </div>
+        <button type="button" class="copy-btn" data-copy-target="outAdd">コピー</button>
+      </div>
+    </div>
+
+    <div class="sub-section">
+      <div class="sub-header">中間計算値・標高比較</div>
+
+      <div class="compare-box">
+        <div class="compare-title">① 補正前の水位標高比較（手動水位 vs TC31K指示値）</div>
+        <div class="compare-row">
+          <div class="compare-col">
+            <div class="c-label">手動水位からの標高 (TP) [a]</div>
+            <div class="c-val" id="subManualElev">-</div>
+          </div>
+          <div class="compare-col">
+            <div class="c-label">TC31K指示値からの標高 (TP) [b]</div>
+            <div class="c-val" id="subSensorElev">-</div>
+          </div>
+        </div>
+        <div class="compare-diff">
+          <span class="d-label">水位差 (a - b) ※加算値で補正する量</span>
+          <span class="d-val" id="subDiffAB">-</span>
+        </div>
+      </div>
+
+      <div class="check-box">
+        <div class="check-title">② ソフト設定後の確認（表示計測値 vs 手動標高）</div>
+        <div class="check-input-row">
+          <label for="displayValInput">表示計測値 (TP m) <span class="unit">※実測値があれば上書き可</span></label>
+          <input type="text" inputmode="decimal" id="displayValInput" class="verify-note-input">
+        </div>
+        <div class="check-note" id="displayModeNote">※現在は計算理論値（自動連動）を表示中。ロガー実測値を手入力すると「手動との差」を再計算します。</div>
+        <div class="compare-diff" style="border-top-color: #99f6e4;">
+          <span class="d-label">手動との差 (TP) [手動標高 − 表示計測値]</span>
+          <span class="d-val" id="subCheckDiff" style="color: #0f766e;">-</span>
+        </div>
+      </div>
+
+      <div class="sub-grid">
+        <div class="sub-item">
+          <div class="k">設置標高 (TP)</div>
+          <div class="v" id="subInstallElev">-</div>
+        </div>
+        <div class="sub-item">
+          <div class="k">水圧計水位 (m) [TC31K換算]</div>
+          <div class="v" id="subSensorWater">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">5. 動作確認チェック（現場確認）</div>
+    <div class="verify-grid">
+      <div class="verify-item">
+        <label class="verify-check-label" for="chkInsulation">
+          <input type="checkbox" id="chkInsulation">
+          <span>絶縁チェック 完了</span>
+        </label>
+        <input type="text" id="noteInsulation" class="verify-note-input" placeholder="測定値・メモ (例: 100MΩ以上)">
+      </div>
+      <div class="verify-item">
+        <label class="verify-check-label" for="chkLift1m">
+          <input type="checkbox" id="chkLift1m">
+          <span>動作チェック（1m引き上げ） 完了</span>
+        </label>
+        <input type="text" id="noteLift1m" class="verify-note-input" placeholder="変化量・メモ (例: +1.00m変化確認)">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">6. エクセル管理用 CSV出力（データ保存）</div>
+    <div class="csv-actions">
+      <div class="csv-btn-row">
+        <button type="button" class="btn-add-list" id="btnAddRec">＋ 現在の測点をリストに追加</button>
+        <button type="button" class="btn-csv-single" id="btnSingleCsv">この1件だけCSV出力</button>
+      </div>
+
+      <div class="record-list" id="recordListArea" style="display:none;">
+        <div class="record-list-header">
+          <span>保存済み測点リスト（<span id="recordCount">0</span>件）</span>
+          <button type="button" class="btn-csv-all" id="btnAllCsv">まとめてCSV出力（Excel用）</button>
+        </div>
+        <div id="recordItems"></div>
+      </div>
+
+      <div class="csv-preview-box" id="csvPreviewBox" style="display:none;">
+        <div class="csv-preview-head">
+          <span>CSV出力テキスト（ダウンロードされない環境向け控え）</span>
+          <button type="button" class="copy-btn" id="btnCopyCsv">CSV全文コピー</button>
+        </div>
+        <textarea id="csvPreviewTa" class="csv-textarea" readonly></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sticky-recalc-bar">
+  <div class="sticky-recalc-inner">
+    <div class="sticky-recalc-info">
+      <strong id="stickySummary">加算値: - m / 手動差: - m</strong>
+      <span id="stickySub">入力変更で自動反映・ボタンでも即時更新</span>
+    </div>
+    <button type="button" class="btn-recalc" id="btnRecalc">再計算</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  var isDisplayManual = false;
+  var historyStack = [];
+  var historyIndex = -1;
+  var isRestoring = false;
+  var savedRecords = [];
+  var lastCalcSignature = "";
+
+  var FIELD_IDS = [
+    'station', 'model', 'serial',
+    'calFactor', 'zeroBal', 'waterConv',
+    'pipeTop', 'depth', 'manualWater', 'tc31k',
+    'displayValInput',
+    'chkInsulation', 'noteInsulation',
+    'chkLift1m', 'noteLift1m'
+  ];
+
+  var CSV_HEADERS = [
+    "記録日時", "測点名称", "使用計器", "計器番号",
+    "試験成績表_校正係数", "試験成績表_零バランス", "水柱換算値",
+    "ソフト入力_校正係数", "ソフト入力_零バランス", "ソフト入力_加算値(m)",
+    "管頭(TP)", "設置深度(m)", "設置標高(TP)",
+    "手動水位(m)", "手動標高(TP)[a]", "TC31K指示値",
+    "水圧計水位(m)", "水圧計標高(TP)[b]", "水位差(a-b)(m)",
+    "表示計測値(TP)", "差(TP)",
+    "絶縁チェック", "絶縁チェックメモ",
+    "動作チェック(1m引き上げ)", "動作チェックメモ"
+  ];
+
+  function setStatus(msg) {
+    var el = document.getElementById('statusLine');
+    if (el) el.textContent = msg;
+  }
+
+  function parseNum(str) {
+    if (str === null || str === undefined) return NaN;
+    var normalized = String(str).trim()
+      .replace(/[０-９]/g, function(s) { return String.fromCharCode(s.charCodeAt(0) - 0xFEE0); })
+      .replace(/．/g, '.')
+      .replace(/[－−―‐ー]/g, '-')
+      .replace(/＋/g, '+')
+      .replace(/,/g, '')
+      .replace(/\s+/g, '');
+    if (normalized === '' || normalized === '-' || normalized === '+') return NaN;
+    var n = Number(normalized);
+    return isFinite(n) ? n : NaN;
+  }
+
+  function fmt(num, digits) {
+    if (digits === undefined) digits = 7;
+    if (typeof num !== 'number' || isNaN(num) || !isFinite(num)) return "-";
+    return Number(num.toFixed(digits)).toString();
+  }
+
+  function numOrBlank(num, digits) {
+    if (digits === undefined) digits = 7;
+    if (typeof num !== 'number' || isNaN(num) || !isFinite(num)) return "";
+    return Number(num.toFixed(digits)).toString();
+  }
+
+  function valOf(id) {
+    var el = document.getElementById(id);
+    return el ? el.value : "";
+  }
+
+  function checkedOf(id) {
+    var el = document.getElementById(id);
+    return !!(el && el.checked);
+  }
+
+  function setVal(id, v) {
+    var el = document.getElementById(id);
+    if (el) el.value = v;
+  }
+
+  function setChk(id, c) {
+    var el = document.getElementById(id);
+    if (el) el.checked = !!c;
+  }
+
+  function getSnapshot() {
+    var snap = { isDisplayManual: isDisplayManual };
+    for (var i = 0; i < FIELD_IDS.length; i++) {
+      var id = FIELD_IDS[i];
+      var el = document.getElementById(id);
+      if (el) {
+        snap[id] = (el.type === 'checkbox') ? el.checked : el.value;
+      }
+    }
+    return snap;
+  }
+
+  function applySnapshot(snap) {
+    isRestoring = true;
+    isDisplayManual = !!snap.isDisplayManual;
+    for (var i = 0; i < FIELD_IDS.length; i++) {
+      var id = FIELD_IDS[i];
+      var el = document.getElementById(id);
+      if (el) {
+        if (el.type === 'checkbox') {
+          el.checked = !!snap[id];
+        } else {
+          el.value = (snap[id] !== undefined && snap[id] !== null) ? snap[id] : '';
+        }
+      }
+    }
+    calc();
+    isRestoring = false;
+    updateNavButtons();
+  }
+
+  function recordState() {
+    if (isRestoring) return;
+    var snap = getSnapshot();
+    if (historyIndex >= 0 && JSON.stringify(historyStack[historyIndex]) === JSON.stringify(snap)) {
+      return;
+    }
+    historyStack = historyStack.slice(0, historyIndex + 1);
+    historyStack.push(snap);
+    historyIndex = historyStack.length - 1;
+    updateNavButtons();
+  }
+
+  function undo() {
+    if (historyIndex > 0) {
+      historyIndex--;
+      applySnapshot(historyStack[historyIndex]);
+      setStatus("1つ前の入力状態に戻しました");
+    }
+  }
+
+  function redo() {
+    if (historyIndex < historyStack.length - 1) {
+      historyIndex++;
+      applySnapshot(historyStack[historyIndex]);
+      setStatus("1つ先の入力状態に進めました");
+    }
+  }
+
+  function updateNavButtons() {
+    var u = document.getElementById('btnUndo');
+    var r = document.getElementById('btnRedo');
+    if (u) u.disabled = (historyIndex <= 0);
+    if (r) r.disabled = (historyIndex >= historyStack.length - 1);
+  }
+
+  function onDisplayInput() {
+    var val = valOf('displayValInput');
+    isDisplayManual = (String(val).trim() !== "");
+    calc();
+  }
+
+  function computeValues() {
+    var calFactor   = parseNum(valOf('calFactor'));
+    var zeroBal     = parseNum(valOf('zeroBal'));
+    var waterConv   = parseNum(valOf('waterConv'));
+    var pipeTop     = parseNum(valOf('pipeTop'));
+    var depth       = parseNum(valOf('depth'));
+    var manualWater = parseNum(valOf('manualWater'));
+    var tc31k       = parseNum(valOf('tc31k'));
+
+    var softCal     = calFactor * waterConv;
+    var softZero    = zeroBal;
+    var installElev = pipeTop - depth;
+    var manualElev  = pipeTop - manualWater;
+    var sensorWater = (tc31k - softZero) * softCal;
+    var sensorElev  = installElev + sensorWater;
+    var diffAB      = manualElev - sensorElev;
+    var softAdd     = installElev + diffAB;
+    var calcDisplayVal = sensorWater + softAdd;
+
+    var displayInputVal = parseNum(valOf('displayValInput'));
+    var activeDisplayVal = isDisplayManual ? displayInputVal : calcDisplayVal;
+    var checkDiff = manualElev - activeDisplayVal;
+
+    return {
+      station: valOf('station'),
+      model: valOf('model'),
+      serial: valOf('serial'),
+      calFactor: calFactor,
+      zeroBal: zeroBal,
+      waterConv: waterConv,
+      softCal: softCal,
+      softZero: softZero,
+      softAdd: softAdd,
+      pipeTop: pipeTop,
+      depth: depth,
+      installElev: installElev,
+      manualWater: manualWater,
+      manualElev: manualElev,
+      tc31k: tc31k,
+      sensorWater: sensorWater,
+      sensorElev: sensorElev,
+      diffAB: diffAB,
+      calcDisplayVal: calcDisplayVal,
+      activeDisplayVal: activeDisplayVal,
+      checkDiff: checkDiff,
+      chkInsulation: checkedOf('chkInsulation'),
+      noteInsulation: valOf('noteInsulation'),
+      chkLift1m: checkedOf('chkLift1m'),
+      noteLift1m: valOf('noteLift1m')
+    };
+  }
+
+  function calc() {
+    var v = computeValues();
+
+    var outCalStr = fmt(v.softCal, 7);
+    var outZeroStr = fmt(v.softZero, 4);
+    var outAddStr = fmt(v.softAdd, 7);
+
+    document.getElementById('outCal').textContent = outCalStr;
+    document.getElementById('outZero').textContent = outZeroStr;
+    document.getElementById('outAdd').textContent = outAddStr;
+
+    document.getElementById('subInstallElev').textContent = fmt(v.installElev, 4) + " m";
+    document.getElementById('subManualElev').textContent = fmt(v.manualElev, 4) + " m";
+    document.getElementById('subSensorWater').textContent = fmt(v.sensorWater, 6) + " m";
+    document.getElementById('subSensorElev').textContent = fmt(v.sensorElev, 6) + " m";
+    document.getElementById('subDiffAB').textContent = fmt(v.diffAB, 6) + " m";
+
+    var displayInputEl = document.getElementById('displayValInput');
+    var noteEl = document.getElementById('displayModeNote');
+
+    if (!isDisplayManual) {
+      var autoDispVal = (typeof v.calcDisplayVal === 'number' && isFinite(v.calcDisplayVal))
+        ? Number(v.calcDisplayVal.toFixed(4)).toString()
+        : "";
+      if (displayInputEl && document.activeElement !== displayInputEl) {
+        displayInputEl.value = autoDispVal;
+      }
+      if (noteEl) {
+        noteEl.textContent = "※現在は計算理論値（自動連動）を表示中。ロガー実測値を手入力すると「手動との差」を再計算します。";
+      }
+    } else {
+      if (noteEl) {
+        noteEl.textContent = "※手入力された実測値で比較中（空欄にすると自動連動に戻ります）。";
+      }
+    }
+
+    var targetVal = isDisplayManual
+      ? parseNum(displayInputEl ? displayInputEl.value : "")
+      : v.calcDisplayVal;
+    var reDiff = v.manualElev - targetVal;
+    var reDiffStr = fmt(reDiff, 4);
+    document.getElementById('subCheckDiff').textContent = reDiffStr + " m";
+
+    document.getElementById('stickySummary').textContent = "加算値: " + outAddStr + " m / 手動差: " + reDiffStr + " m";
+    document.getElementById('stickySub').textContent = "校正係数: " + outCalStr + " / 零: " + outZeroStr;
+
+    lastCalcSignature = [
+      outCalStr, outZeroStr, outAddStr,
+      fmt(v.installElev, 4), fmt(v.manualElev, 4),
+      fmt(v.sensorWater, 6), fmt(v.sensorElev, 6),
+      fmt(v.diffAB, 6), reDiffStr
+    ].join("|");
+  }
+
+  function manualRecalc() {
+    var beforeSig = lastCalcSignature;
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      try { document.activeElement.blur(); } catch (e) {}
+    }
+    var dispVal = valOf('displayValInput');
+    isDisplayManual = (String(dispVal).trim() !== "");
+    calc();
+    recordState();
+    if (beforeSig !== lastCalcSignature) {
+      setStatus("再計算を実行し、参照先へ反映しました");
+    } else {
+      setStatus("再計算を実行しました（値は最新状態です）");
+    }
+  }
+
+  function copyText(text, btn) {
+    if (!text || text === "-") return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        flashCopied(btn);
+      }, function() {
+        fallbackCopy(text, btn);
+      });
+    } else {
+      fallbackCopy(text, btn);
+    }
+  }
+
+  function fallbackCopy(text, btn) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    flashCopied(btn);
+  }
+
+  function flashCopied(btn) {
+    if (!btn) return;
+    var orig = btn.textContent;
+    btn.textContent = "完了";
+    setTimeout(function() { btn.textContent = orig; }, 1000);
+  }
+
+  function loadSample() {
+    isDisplayManual = false;
+    setVal('station', "土調18");
+    setVal('model', "KPC-200KPA");
+    setVal('serial', "EGE211007");
+    setVal('calFactor', "0.0841");
+    setVal('zeroBal', "-30");
+    setVal('waterConv', "0.102");
+    setVal('pipeTop', "2.7");
+    setVal('depth', "20");
+    setVal('manualWater', "5.23");
+    setVal('tc31k', "1691");
+    setChk('chkInsulation', false);
+    setVal('noteInsulation', "");
+    setChk('chkLift1m', false);
+    setVal('noteLift1m', "");
+    calc();
+    recordState();
+    setStatus("サンプル値（土調18）を読み込みました");
+  }
+
+  function clearAll() {
+    isDisplayManual = false;
+    var ids = ['station','model','serial','calFactor','zeroBal','pipeTop','depth','manualWater','tc31k','displayValInput','noteInsulation','noteLift1m'];
+    for (var i = 0; i < ids.length; i++) {
+      setVal(ids[i], "");
+    }
+    setVal('waterConv', "0.102");
+    setChk('chkInsulation', false);
+    setChk('chkLift1m', false);
+    calc();
+    recordState();
+    setStatus("入力をクリアしました");
+  }
+
+  function pad2(n) {
+    return (n < 10 ? "0" : "") + n;
+  }
+
+  function getDateTag() {
+    var d = new Date();
+    return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+  }
+
+  function buildRowObject() {
+    var v = computeValues();
+    var now = new Date();
+    var timestamp = now.getFullYear() + "/" +
+      pad2(now.getMonth() + 1) + "/" +
+      pad2(now.getDate()) + " " +
+      pad2(now.getHours()) + ":" +
+      pad2(now.getMinutes());
+
+    return {
+      timestamp: timestamp,
+      station: v.station || "名称未入力",
+      row: [
+        timestamp, v.station, v.model, v.serial,
+        numOrBlank(v.calFactor, 6), numOrBlank(v.zeroBal, 4), numOrBlank(v.waterConv, 4),
+        numOrBlank(v.softCal, 7), numOrBlank(v.softZero, 4), numOrBlank(v.softAdd, 7),
+        numOrBlank(v.pipeTop, 4), numOrBlank(v.depth, 4), numOrBlank(v.installElev, 4),
+        numOrBlank(v.manualWater, 4), numOrBlank(v.manualElev, 4), numOrBlank(v.tc31k, 4),
+        numOrBlank(v.sensorWater, 6), numOrBlank(v.sensorElev, 6), numOrBlank(v.diffAB, 6),
+        numOrBlank(v.activeDisplayVal, 4), numOrBlank(v.checkDiff, 4),
+        v.chkInsulation ? "OK" : "未", v.noteInsulation,
+        v.chkLift1m ? "OK" : "未", v.noteLift1m
+      ],
+      summary: "校正係数:" + numOrBlank(v.softCal,7) + " / 加算値:" + numOrBlank(v.softAdd,7) + " / 絶縁:" + (v.chkInsulation ? "OK" : "未") + " / 1m引上:" + (v.chkLift1m ? "OK" : "未")
+    };
+  }
+
+  function addToRecords() {
+    calc();
+    var item = buildRowObject();
+    savedRecords.push(item);
+    renderRecords();
+    setStatus("「" + item.station + "」をリストに追加しました（計" + savedRecords.length + "件）");
+  }
+
+  function deleteRecord(idx) {
+    savedRecords.splice(idx, 1);
+    renderRecords();
+    setStatus("リストから削除しました（残り" + savedRecords.length + "件）");
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, function(m) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+    });
+  }
+
+  function renderRecords() {
+    var area = document.getElementById('recordListArea');
+    var itemsEl = document.getElementById('recordItems');
+    var countEl = document.getElementById('recordCount');
+
+    if (!area || !itemsEl || !countEl) return;
+    if (savedRecords.length === 0) {
+      area.style.display = 'none';
+      return;
+    }
+    area.style.display = 'block';
+    countEl.textContent = savedRecords.length;
+    var html = "";
+    for (var i = 0; i < savedRecords.length; i++) {
+      var rec = savedRecords[i];
+      html += '<div class="record-item">' +
+        '<div class="record-info">' +
+          '<span class="record-title">' + escapeHtml(rec.station) + ' <span style="font-weight:400;color:#64748b;font-size:0.75rem;">(' + rec.timestamp + ')</span></span>' +
+          '<span class="record-sub">' + escapeHtml(rec.summary) + '</span>' +
+        '</div>' +
+        '<button type="button" class="btn-del-rec" data-del-idx="' + i + '">削除</button>' +
+      '</div>';
+    }
+    itemsEl.innerHTML = html;
+    var delBtns = itemsEl.querySelectorAll('[data-del-idx]');
+    for (var d = 0; d < delBtns.length; d++) {
+      delBtns[d].addEventListener('click', function() {
+        var idx = parseInt(this.getAttribute('data-del-idx'), 10);
+        deleteRecord(idx);
+      });
+    }
+  }
+
+  function escapeCell(val) {
+    var s = (val === null || val === undefined) ? "" : String(val);
+    if (s.indexOf('"') !== -1 || s.indexOf(',') !== -1 || s.indexOf('\n') !== -1 || s.indexOf('\r') !== -1) {
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+  }
+
+  function makeCsvText(rows) {
+    var lines = [CSV_HEADERS.map(escapeCell).join(",")];
+    for (var i = 0; i < rows.length; i++) {
+      lines.push(rows[i].map(escapeCell).join(","));
+    }
+    return lines.join("\r\n");
+  }
+
+  function showCsvPreview(csvText) {
+    var box = document.getElementById('csvPreviewBox');
+    var ta = document.getElementById('csvPreviewTa');
+    if (ta) ta.value = csvText;
+    if (box) box.style.display = 'block';
+  }
+
+  function downloadCSV(rows, filename) {
+    var csvText = makeCsvText(rows);
+    showCsvPreview(csvText);
+    try {
+      var bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+      var blob = new Blob([bom, csvText], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      setStatus("CSVを出力しました: " + filename);
+    } catch (e) {
+      setStatus("CSVテキストを表示しました（下の枠からコピーして利用できます）");
+    }
+  }
+
+  function exportSingleCSV() {
+    calc();
+    var item = buildRowObject();
+    var safeName = (item.station || "水圧計").replace(/[\\/:*?"<>|]/g, "_");
+    downloadCSV([item.row], "水圧計設定_" + safeName + "_" + getDateTag() + ".csv");
+  }
+
+  function exportAllCSV() {
+    if (savedRecords.length === 0) return;
+    var rows = [];
+    for (var i = 0; i < savedRecords.length; i++) {
+      rows.push(savedRecords[i].row);
+    }
+    downloadCSV(rows, "水圧計設定一覧_" + getDateTag() + ".csv");
+  }
+
+  function bindEvents() {
+    var calcIds = ['calFactor', 'zeroBal', 'pipeTop', 'depth', 'manualWater', 'tc31k'];
+    for (var i = 0; i < calcIds.length; i++) {
+      var el = document.getElementById(calcIds[i]);
+      if (!el) continue;
+      el.addEventListener('input', calc);
+      el.addEventListener('change', calcAndRecord);
+      el.addEventListener('blur', calcAndRecord);
+      el.addEventListener('keyup', calc);
+    }
+
+    var wc = document.getElementById('waterConv');
+    if (wc) wc.addEventListener('change', calcAndRecord);
+
+    var disp = document.getElementById('displayValInput');
+    if (disp) {
+      disp.addEventListener('input', onDisplayInput);
+      disp.addEventListener('change', calcAndRecord);
+      disp.addEventListener('blur', calcAndRecord);
+      disp.addEventListener('keyup', onDisplayInput);
+    }
+
+    var stateIds = ['station', 'model', 'serial', 'noteInsulation', 'noteLift1m'];
+    for (var j = 0; j < stateIds.length; j++) {
+      var sel = document.getElementById(stateIds[j]);
+      if (!sel) continue;
+      sel.addEventListener('change', recordState);
+      sel.addEventListener('blur', recordState);
+    }
+
+    var chkIds = ['chkInsulation', 'chkLift1m'];
+    for (var k = 0; k < chkIds.length; k++) {
+      var cel = document.getElementById(chkIds[k]);
+      if (cel) cel.addEventListener('change', recordState);
+    }
+
+    function calcAndRecord() {
+      calc();
+      recordState();
+    }
+
+    document.getElementById('btnUndo').addEventListener('click', undo);
+    document.getElementById('btnRedo').addEventListener('click', redo);
+    document.getElementById('btnSample').addEventListener('click', loadSample);
+    document.getElementById('btnClear').addEventListener('click', clearAll);
+    document.getElementById('btnRecalc').addEventListener('click', manualRecalc);
+    document.getElementById('btnAddRec').addEventListener('click', addToRecords);
+    document.getElementById('btnSingleCsv').addEventListener('click', exportSingleCSV);
+    document.getElementById('btnAllCsv').addEventListener('click', exportAllCSV);
+    document.getElementById('btnCopyCsv').addEventListener('click', function() {
+      var ta = document.getElementById('csvPreviewTa');
+      if (ta && ta.value) copyText(ta.value, this);
+    });
+
+    var copyBtns = document.querySelectorAll('[data-copy-target]');
+    for (var c = 0; c < copyBtns.length; c++) {
+      copyBtns[c].addEventListener('click', function() {
+        var targetId = this.getAttribute('data-copy-target');
+        var valEl = document.getElementById(targetId);
+        if (valEl) copyText(valEl.textContent, this);
+      });
+    }
+  }
+
+  function init() {
+    bindEvents();
+    calc();
+    recordState();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
+```[cite: 12]
+
+```
